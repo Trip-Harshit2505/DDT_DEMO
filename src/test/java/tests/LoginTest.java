@@ -1,10 +1,17 @@
 package tests;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.testng.annotations.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 import pages.LoginPage;
-import utilities.*;
+import utilities.DriverFactory;
+import utilities.ExcelUtils;
+import utilities.Log;
 
 public class LoginTest {
 
@@ -13,34 +20,43 @@ public class LoginTest {
     @BeforeMethod
     public void setup() {
 
-        driver =
-                DriverFactory.getDriver();
+        Log.info("Launching Browser");
 
-        driver.get(
-          "https://opensource-demo.orangehrmlive.com/");
+        driver = DriverFactory.getDriver();
+
+        driver.get("https://opensource-demo.orangehrmlive.com/");
+
+        DriverFactory.getWait().until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.name("username")));
+
+        Log.info("OrangeHRM Login Page Loaded");
     }
 
-    @DataProvider(name="excelData")
-    public Object[][] excelData()
-            throws Exception {
+    @DataProvider(name = "excelData")
+    public Object[][] excelData() throws Exception {
 
         return ExcelUtils.getExcelData();
     }
 
-    @Test(dataProvider="excelData")
-    public void loginTest(
-            String username,
-            String password) {
+    @Test(dataProvider = "excelData")
+    public void loginTest(String username,
+                          String password) {
 
-        LoginPage page =
-                new LoginPage(driver);
+        Log.info("Starting Login Test");
 
-        page.login(username,password);
+        LoginPage page = new LoginPage(driver);
+
+        page.login(username, password);
+
+        Log.info("Login Test Completed");
     }
 
     @AfterMethod
     public void closeBrowser() {
 
-        driver.quit();
+        Log.info("Closing Browser");
+
+        DriverFactory.quitDriver();
     }
 }
